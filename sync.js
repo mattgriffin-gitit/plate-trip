@@ -2,7 +2,7 @@ const base='https://vzbphmytwmelhkzarint.supabase.co', pub='sb_publishable_ltEMQ
 let session=JSON.parse(localStorage.getItem('pt-session')||'null'), shared=JSON.parse(localStorage.getItem('pt-shared')||'null'), queue=JSON.parse(localStorage.getItem('pt-queue')||'[]'), busy=false;
 const status=t=>$('syncstatus').textContent=t;
 function persist(){localStorage.setItem('pt-shared',JSON.stringify(shared));localStorage.setItem('pt-queue',JSON.stringify(queue));}
-async function request(path,method='GET',body,extra={}){let r=await fetch(base+path,{method,headers:{apikey:pub,Authorization:'Bearer '+(session?.access_token||pub),'Content-Type':'application/json',...extra},body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw Error(await r.text());return r.status===204?null:r.json()}
+async function request(path,method='GET',body,extra={}){let r=await fetch(base+path,{method,headers:{apikey:pub,Authorization:'Bearer '+(session?.access_token||pub),'Content-Type':'application/json',...extra},body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw Error(await r.text());const text=await r.text();return text.trim()?JSON.parse(text):null}
 async function refresh(){if(session && session.expires_at<Date.now()/1000+60){session=await request('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:session.refresh_token});session.expires_at=Date.now()/1000+session.expires_in;localStorage.setItem('pt-session',JSON.stringify(session))}}
 const rest=(p,m,b,h)=>request('/rest/v1/'+p,m,b,h);
 function enqueue(op){queue.push(op);persist();sync()}
